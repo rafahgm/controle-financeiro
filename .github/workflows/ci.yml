@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_ENV: test
+  LOG_LEVEL: warn
+  APP_VERSION: ${{ github.sha }}
+  POSTGRES_USER: controle_financeiro
+  POSTGRES_PASSWORD: controle_financeiro
+  DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro
+  TEST_DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro_test
+
+jobs:
+  quality:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: controle_financeiro
+          POSTGRES_PASSWORD: controle_financeiro
+          POSTGRES_DB: controle_financeiro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U controle_financeiro -d controle_financeiro"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Contrato OpenAPI
+        run: pnpm openapi:lint
+
+      - name: Criar banco de teste
+        run: psql "$DATABASE_URL" -c 'CREATE DATABASE controle_financeiro_test'
+        env:
+          PGPASSWORD: controle_financeiro
+
+      - name: Aplicar migrações
+        run: pnpm db:migrate
+
+      - name: Testes unitários
+        run: pnpm test:unit
+
+      - name: Testes de integração
+        run: pnpm test:integration
+
+      - name: Build de produção
+        run: pnpm build

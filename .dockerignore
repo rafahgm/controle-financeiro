@@ -1,0 +1,15 @@
+.git
+.github
+.nuxt
+.output
+.data
+node_modules
+coverage
+playwright-report
+test-results
+docs
+test
+*.log
+.env
+.env.*
+!.env.example

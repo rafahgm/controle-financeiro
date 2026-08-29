@@ -1,0 +1,28 @@
+name: controle-financeiro
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-controle_financeiro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-controle_financeiro}
+      POSTGRES_DB: ${POSTGRES_DB:-controle_financeiro}
+      # Local apenas: mantém o comportamento de collation próximo do gerenciado.
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=pt-BR --encoding=UTF8
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-controle_financeiro} -d ${POSTGRES_DB:-controle_financeiro}
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres-data:

@@ -1,0 +1,12 @@
+extends:
+  - recommended
+
+rules:
+  # The API intentionally uses a shared `default` Problem Details response for
+  # 4xx/5xx outcomes; Redocly's rule only recognizes explicit 4XX entries.
+  operation-4xx-response: off
+
+  # The repository has no license decision yet. Do not imply one in the API
+  # metadata before the owner selects it.
+  info-license: off
+  info-license-strict: off
