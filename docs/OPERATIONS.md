@@ -43,14 +43,18 @@ contém valor sensível.
 | Variável | Condição |
 | --- | --- |
 | `RESEND_API_KEY` | obrigatória quando `EMAIL_PROVIDER=resend` |
-| `TEST_DATABASE_URL` | obrigatória para `pnpm test:integration`; o nome do banco precisa terminar em `_test` |
+| `TEST_DATABASE_URL` | obrigatória para `pnpm test:integration`, com o papel de runtime; o nome do banco precisa terminar em `_test` |
+| `TEST_MIGRATION_DATABASE_URL` | obrigatória para `pnpm test:integration`, com o papel de migração do mesmo banco |
+| `TRUST_PROXY_HEADERS` | `true` somente quando houver proxy confiável resolvendo o IP de origem |
 | `DATABASE_POOL_MAX` | tamanho do pool, com default conservador |
 | `DATABASE_SSL_MODE` | conforme provedor; produção exige TLS |
 | `SENTRY_DSN` | opcional após revisão de redaction/privacidade |
 | `APP_VERSION` | commit/tag injetado na imagem |
 
-As variáveis de autenticação e e-mail já são aceitas e validadas, mas só passam
-a ser exigidas quando o milestone de identidade (M2) for entregue.
+`BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` são exigidos em qualquer ambiente.
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `EMAIL_FROM` são exigidos em
+produção; fora dela, as credenciais do Google são opcionais, mas precisam ser
+informadas juntas — o provedor social só é registrado quando ambas existem.
 
 Configuração é validada no startup por um plugin Nitro. Produção falha
 imediatamente se usar provider de e-mail `console`, URL não HTTPS, segredo curto,
@@ -186,6 +190,12 @@ Endpoint/version metadata pode ficar protegido no painel operacional.
 - `withUserDb` usa `SET LOCAL` e encerra transação antes de devolver conexão.
 - Papel runtime possui CRUD apenas nas tabelas necessárias e não pode desabilitar
   RLS; papel de migração é separado.
+- A migração cria o papel de grupo `app_runtime` (sem LOGIN, sem propriedade de
+  tabela, sem `BYPASSRLS`) e concede a ele os privilégios de CRUD, inclusive por
+  `ALTER DEFAULT PRIVILEGES` para as tabelas das próximas migrações. Cada
+  ambiente cria o próprio papel de login e o torna membro do grupo; localmente
+  isso é feito por `docker/postgres/init/00-create-roles.sql` e, no CI, por um
+  passo equivalente do workflow.
 - Staging executa o mesmo conjunto de extensões e configurações relevantes.
 
 ## 9. Recorrências e tarefas

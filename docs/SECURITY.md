@@ -158,6 +158,14 @@ Configurar no proxy/Nitro, com teste em produção:
 Mudanças necessárias ao SSR/hydration devem ser testadas, não resolvidas liberando
 origens amplas na CSP.
 
+Estado atual: `server/plugins/20.security-headers.ts` aplica `nosniff`,
+`X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy` em todos os
+ambientes. A CSP com nonce por requisição e o HSTS são aplicados apenas em
+produção, porque o servidor de desenvolvimento depende de `eval` e do WebSocket
+do HMR — afrouxar a política para acomodá-los enfraqueceria justamente o
+ambiente que precisa dela. A revisão final da CSP em ambiente real faz parte do
+M8.
+
 ## 8. Rate limiting e abuso
 
 Aplicar no proxy/plataforma por IP e, quando autenticado, também por usuário:
@@ -171,6 +179,15 @@ Aplicar no proxy/plataforma por IP e, quando autenticado, também por usuário:
 Os números concretos dependem da plataforma e serão registrados em configuração
 de deploy. Respostas usam 429 e `Retry-After`; não registrar senha ou corpo ao
 detectar abuso.
+
+Estado atual: `server/utils/rate-limit.ts` aplica limites em processo, ativos em
+produção, tanto na superfície de domínio quanto em `/api/auth/**`. O limitador
+embutido do Better Auth fica desligado de propósito: o handler recebe um
+`Request` da web sem endereço de origem e cairia em um balde único compartilhado
+por todos os clientes. O endereço só é lido de `x-forwarded-for` quando
+`TRUST_PROXY_HEADERS=true`, para que um cliente sem proxy na frente não escolha o
+próprio balde. Como cada réplica tem o próprio mapa, esses limites são
+complementares ao limite do proxy, não substitutos.
 
 ## 9. E-mail
 

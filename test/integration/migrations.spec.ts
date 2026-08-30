@@ -2,7 +2,7 @@ import type pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   countAppliedMigrations,
-  createTestPool,
+  createMigrationPool,
   migrateTestDatabase,
   resetTestDatabase,
 } from '~~/test/fixtures/database'
@@ -11,7 +11,7 @@ describe('migrações em banco limpo', () => {
   let pool: pg.Pool
 
   beforeAll(async () => {
-    pool = createTestPool()
+    pool = createMigrationPool()
     await resetTestDatabase(pool)
   })
 
@@ -33,11 +33,32 @@ describe('migrações em banco limpo', () => {
     expect(await countAppliedMigrations(pool)).toBe(before)
   })
 
-  it('não cria tabela de domínio no M1', async () => {
+  it('cria exatamente as tabelas previstas até o M2', async () => {
     const result = await pool.query<{ table_name: string }>(
-      `select table_name from information_schema.tables where table_schema = 'public'`,
+      `select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
     )
 
-    expect(result.rows).toHaveLength(0)
+    expect(result.rows.map(row => row.table_name)).toEqual([
+      'account',
+      'categories',
+      'session',
+      'user',
+      'user_preferences',
+      'verification',
+    ])
+  })
+
+  it('protege as tabelas de domínio com RLS forçado', async () => {
+    const result = await pool.query<{ relname: string, forced: boolean }>(
+      `select relname, relforcerowsecurity as forced
+       from pg_class
+       where relname in ('categories', 'user_preferences')
+       order by relname`,
+    )
+
+    expect(result.rows).toEqual([
+      { relname: 'categories', forced: true },
+      { relname: 'user_preferences', forced: true },
+    ])
   })
 })

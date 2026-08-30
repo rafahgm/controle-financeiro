@@ -13,10 +13,18 @@ env:
   NODE_ENV: test
   LOG_LEVEL: warn
   APP_VERSION: ${{ github.sha }}
-  POSTGRES_USER: controle_financeiro
-  POSTGRES_PASSWORD: controle_financeiro
-  DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro
-  TEST_DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro_test
+  # Papel de migração: dono do schema.
+  MIGRATION_DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro
+  TEST_MIGRATION_DATABASE_URL: postgres://controle_financeiro:controle_financeiro@localhost:5432/controle_financeiro_test
+  # Papel de runtime: sujeito a RLS, como a aplicação em produção.
+  DATABASE_URL: postgres://controle_financeiro_app:controle_financeiro_app@localhost:5432/controle_financeiro
+  TEST_DATABASE_URL: postgres://controle_financeiro_app:controle_financeiro_app@localhost:5432/controle_financeiro_test
+  # Valores de teste: nenhum segredo real entra no CI.
+  BETTER_AUTH_SECRET: ci-secret-com-entropia-suficiente-para-testes
+  BETTER_AUTH_URL: http://localhost:3000
+  NUXT_PUBLIC_APP_URL: http://localhost:3000
+  EMAIL_PROVIDER: console
+  EMAIL_FROM: nao-responda@ci.local
 
 jobs:
   quality:
@@ -60,10 +68,16 @@ jobs:
       - name: Contrato OpenAPI
         run: pnpm openapi:lint
 
-      - name: Criar banco de teste
-        run: psql "$DATABASE_URL" -c 'CREATE DATABASE controle_financeiro_test'
-        env:
-          PGPASSWORD: controle_financeiro
+      # Espelha `docker/postgres/init/00-create-roles.sql`: o papel de runtime
+      # precisa existir antes das migrações concederem privilégios a ele.
+      - name: Criar papéis e banco de teste
+        run: |
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE app_runtime NOLOGIN;
+          CREATE ROLE controle_financeiro_app LOGIN PASSWORD 'controle_financeiro_app';
+          GRANT app_runtime TO controle_financeiro_app;
+          CREATE DATABASE controle_financeiro_test;
+          SQL
 
       - name: Aplicar migrações
         run: pnpm db:migrate

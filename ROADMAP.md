@@ -84,28 +84,31 @@ Gate:
 
 ### M2 — Identidade, onboarding e isolamento
 
+**Status:** entregas concluídas em 2026-08-30; gate aguardando a validação do
+callback do Google em ambiente controlado.
+
 **Objetivo:** estabelecer titularidade antes de persistir qualquer dado financeiro.
 
 Entregas:
 
-- [ ] Better Auth + Drizzle, schema gerado na versão fixada;
-- [ ] cadastro/login por senha, verificação, reset e Google OAuth;
-- [ ] logout atual, revogação de sessões e exclusão de conta;
-- [ ] `EmailService`, console/harness e Resend;
-- [ ] preferências, temas e onboarding idempotente;
-- [ ] categorias padrão copiadas por usuário;
-- [ ] `requireSession`, `withUserDb`, runtime role e migration role;
-- [ ] RLS/`FORCE RLS`, helpers de repository e Problem Details;
-- [ ] rate limit/headers de segurança conforme ambiente.
+- [x] Better Auth + Drizzle, schema gerado na versão fixada;
+- [x] cadastro/login por senha, verificação, reset e Google OAuth;
+- [x] logout atual, revogação de sessões e exclusão de conta;
+- [x] `EmailService`, console/harness e Resend;
+- [x] preferências, temas e onboarding idempotente;
+- [x] categorias padrão copiadas por usuário;
+- [x] `requireSession`, `withUserDb`, runtime role e migration role;
+- [x] RLS/`FORCE RLS`, helpers de repository e Problem Details;
+- [x] rate limit/headers de segurança conforme ambiente.
 
 Gate:
 
-- [ ] fluxos de senha e sessão testados sem serviço de e-mail externo no CI;
+- [x] fluxos de senha e sessão testados sem serviço de e-mail externo no CI;
 - [ ] callback Google validado em staging/configuração controlada;
-- [ ] usuário não verificado não acessa API de domínio;
-- [ ] testes com dois usuários provam isolamento na API, repository e SQL sem filtro;
-- [ ] conexão reutilizada não vaza contexto RLS;
-- [ ] exclusão revoga sessões e remove dados fixture do banco ativo.
+- [x] usuário não verificado não acessa API de domínio;
+- [x] testes com dois usuários provam isolamento na API, repository e SQL sem filtro;
+- [x] conexão reutilizada não vaza contexto RLS;
+- [x] exclusão revoga sessões e remove dados fixture do banco ativo.
 
 ### M3 — Categorias e lançamentos pontuais
 

@@ -115,6 +115,7 @@ Referências: [estrutura Nuxt 4](https://nuxt.com/docs/4.x/directory-structure),
 │   │   ├── migrations/
 │   │   └── schema/
 │   ├── modules/
+│   │   ├── auth/
 │   │   ├── categories/
 │   │   ├── credit-cards/
 │   │   ├── dashboard/
@@ -124,6 +125,7 @@ Referências: [estrutura Nuxt 4](https://nuxt.com/docs/4.x/directory-structure),
 │   │   └── transactions/
 │   ├── plugins/
 │   ├── services/
+│   │   └── email/
 │   └── utils/
 ├── shared/
 │   ├── contracts/

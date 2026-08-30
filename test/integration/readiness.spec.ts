@@ -1,13 +1,13 @@
 import type pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createTestPool, migrateTestDatabase, resetTestDatabase } from '~~/test/fixtures/database'
+import { createMigrationPool, createTestPool, migrateTestDatabase, resetTestDatabase } from '~~/test/fixtures/database'
 import { assertDatabaseReady, DatabaseNotReadyError } from '#server/db/readiness'
 
 describe('readiness', () => {
   let pool: pg.Pool
 
   beforeAll(async () => {
-    pool = createTestPool()
+    pool = createMigrationPool()
     await resetTestDatabase(pool)
   })
 

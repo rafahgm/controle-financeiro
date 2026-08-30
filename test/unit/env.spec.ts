@@ -4,6 +4,8 @@ import { parseServerEnv, ServerEnvError } from '#server/utils/env'
 const validEnv = {
   NODE_ENV: 'development',
   DATABASE_URL: 'postgres://user:secret@localhost:5432/controle_financeiro',
+  BETTER_AUTH_SECRET: 'um-segredo-de-desenvolvimento-com-32-caracteres',
+  BETTER_AUTH_URL: 'http://localhost:3000',
 }
 
 describe('parseServerEnv', () => {
@@ -25,7 +27,25 @@ describe('parseServerEnv', () => {
   })
 
   it('rejeita DATABASE_URL ausente', () => {
-    expect(() => parseServerEnv({ NODE_ENV: 'development' })).toThrow(ServerEnvError)
+    const { DATABASE_URL: _omitido, ...semBanco } = validEnv
+
+    expect(() => parseServerEnv(semBanco)).toThrow(ServerEnvError)
+  })
+
+  it('exige segredo de sessão com entropia mínima', () => {
+    expect(() => parseServerEnv({ ...validEnv, BETTER_AUTH_SECRET: 'curto' }))
+      .toThrow(ServerEnvError)
+  })
+
+  it('exige as duas credenciais do Google juntas', () => {
+    expect(() => parseServerEnv({ ...validEnv, GOOGLE_CLIENT_ID: 'apenas-o-id' }))
+      .toThrow(/GOOGLE_CLIENT_SECRET/)
+
+    expect(parseServerEnv({
+      ...validEnv,
+      GOOGLE_CLIENT_ID: 'id',
+      GOOGLE_CLIENT_SECRET: 'segredo',
+    })).toMatchObject({ GOOGLE_CLIENT_ID: 'id' })
   })
 
   it('rejeita DATABASE_URL que não é PostgreSQL', () => {
@@ -47,8 +67,12 @@ describe('parseServerEnv', () => {
 
   it('exige RESEND_API_KEY quando o provedor é resend', () => {
     expect(() => parseServerEnv({ ...validEnv, EMAIL_PROVIDER: 'resend' })).toThrow(ServerEnvError)
-    expect(parseServerEnv({ ...validEnv, EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'chave' }))
-      .toMatchObject({ EMAIL_PROVIDER: 'resend' })
+    expect(parseServerEnv({
+      ...validEnv,
+      EMAIL_PROVIDER: 'resend',
+      RESEND_API_KEY: 'chave',
+      EMAIL_FROM: 'nao-responda@example.com',
+    })).toMatchObject({ EMAIL_PROVIDER: 'resend' })
   })
 
   it('recusa URL pública com barra final', () => {
@@ -62,7 +86,12 @@ describe('parseServerEnv', () => {
       DATABASE_URL: 'postgres://user:secret@db:5432/controle_financeiro',
       DATABASE_SSL_MODE: 'require',
       NUXT_PUBLIC_APP_URL: 'https://app.example.com',
+      BETTER_AUTH_SECRET: 'um-segredo-de-producao-com-32-caracteres-ok',
+      BETTER_AUTH_URL: 'https://app.example.com',
+      GOOGLE_CLIENT_ID: 'id',
+      GOOGLE_CLIENT_SECRET: 'segredo',
       EMAIL_PROVIDER: 'resend',
+      EMAIL_FROM: 'nao-responda@example.com',
       RESEND_API_KEY: 'chave',
     }
 
@@ -85,9 +114,15 @@ describe('parseServerEnv', () => {
         .toThrow(/DATABASE_SSL_MODE/)
     })
 
-    it('recusa segredo de sessão curto', () => {
-      expect(() => parseServerEnv({ ...productionEnv, BETTER_AUTH_SECRET: 'curto' }))
-        .toThrow(/BETTER_AUTH_SECRET/)
+    it('recusa origem de autenticação sem HTTPS', () => {
+      expect(() => parseServerEnv({ ...productionEnv, BETTER_AUTH_URL: 'http://app.example.com' }))
+        .toThrow(/BETTER_AUTH_URL/)
+    })
+
+    it('exige credenciais do Google', () => {
+      const { GOOGLE_CLIENT_ID: _id, GOOGLE_CLIENT_SECRET: _secret, ...semGoogle } = productionEnv
+
+      expect(() => parseServerEnv(semGoogle)).toThrow(/GOOGLE_CLIENT_ID/)
     })
   })
 })

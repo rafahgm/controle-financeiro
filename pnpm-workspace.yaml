@@ -1,6 +1,10 @@
 allowBuilds:
+  # Adaptadores alternativos do Better Auth que não usamos: D-005 fixa Drizzle e
+  # PostgreSQL, então nenhum script de build deles precisa rodar.
+  '@prisma/client': false
+  better-sqlite3: false
+
   esbuild: true
   unrs-resolver: true
   vue-demi: true
-
 shellEmulator: true

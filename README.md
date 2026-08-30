@@ -4,10 +4,12 @@ Aplicação web de finanças pessoais em Nuxt 4, Nitro e PostgreSQL. Controla
 entradas, saídas pontuais e recorrentes, cartões de crédito, faturas, parcelas e
 investimentos, separando sempre o previsto do realizado.
 
-O milestone **M1 — Fundação** do [roadmap](ROADMAP.md) está concluído: a
-aplicação sobe, tem banco, testes e CI, mas ainda não possui autenticação nem
-funcionalidade financeira. As páginas existentes são placeholders de navegação.
-O próximo milestone é o **M2 — Identidade, onboarding e isolamento**.
+Os milestones **M1 — Fundação** e **M2 — Identidade, onboarding e isolamento**
+do [roadmap](ROADMAP.md) estão entregues: a aplicação tem contas por senha e
+Google, verificação de e-mail, recuperação, exclusão de conta, preferências,
+categorias padrão e isolamento multiusuário garantido por RLS. As telas
+financeiras continuam sendo placeholders de navegação; o próximo milestone é o
+**M3 — Categorias e lançamentos pontuais**.
 
 ## Documentação
 
@@ -45,9 +47,15 @@ pnpm dev
 
 A aplicação abre em `http://localhost:3000` e redireciona para `/dashboard`.
 
-O Compose cria dois bancos: `controle_financeiro`, usado pelo desenvolvimento, e
-`controle_financeiro_test`, usado exclusivamente pelos testes de integração.
+O Compose cria dois bancos — `controle_financeiro`, usado pelo desenvolvimento, e
+`controle_financeiro_test`, usado exclusivamente pelos testes de integração — e
+dois papéis: o dono do schema, que roda as migrações, e `controle_financeiro_app`,
+o papel de runtime da aplicação, que não é dono das tabelas e está sujeito ao RLS.
 Nenhum segredo real deve entrar no `.env`; os valores do exemplo são locais.
+
+Em desenvolvimento, `EMAIL_PROVIDER=console` não envia nada para a internet: o
+link de verificação ou de recuperação é impresso no terminal do servidor e fica
+disponível para os testes num inbox em memória.
 
 Para recriar o banco local do zero, apagando os dados:
 
@@ -85,6 +93,22 @@ shared/   tipos, schemas de validação e funções puras usadas nos dois lados
 test/     unitários, integração, e2e e fixtures
 docs/     especificação, contratos e operação
 ```
+
+## Autenticação e isolamento
+
+Contas usam [Better Auth](https://better-auth.com) com e-mail/senha e Google. Uma
+conta por senha só acessa `/api/v1/**` depois de confirmar o e-mail. Cada
+requisição de domínio resolve a sessão no servidor, deriva o titular dela e
+executa dentro de `withUserDb`, que abre uma transação e define
+`app.current_user_id` com `SET LOCAL`. As tabelas de domínio têm
+`FORCE ROW LEVEL SECURITY`: mesmo uma consulta que esqueça o filtro por
+proprietário não enxerga linhas de outro titular.
+
+Para configurar o Google localmente, preencha `GOOGLE_CLIENT_ID` e
+`GOOGLE_CLIENT_SECRET` no `.env` e cadastre
+`http://localhost:3000/api/auth/callback/google` como URI de redirecionamento.
+Sem essas variáveis a aplicação sobe normalmente e apenas o login por senha fica
+disponível.
 
 ## Health checks
 

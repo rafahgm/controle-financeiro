@@ -1,5 +1,19 @@
 <template>
-  <UDashboardPanel :id="id">
+  <UPageCard
+    v-if="embedded"
+    :title="title"
+    :description="description"
+    icon="i-lucide-hammer"
+  >
+    <p class="text-sm text-muted">
+      {{ pendingMessage }}
+    </p>
+  </UPageCard>
+
+  <UDashboardPanel
+    v-else
+    :id="id"
+  >
     <template #header>
       <UDashboardNavbar :title="title">
         <template #right>
@@ -20,9 +34,7 @@
         icon="i-lucide-hammer"
       >
         <p class="text-sm text-muted">
-          Esta área ainda não tem comportamento. Ela existe para validar a
-          navegação, os temas claro e escuro e o layout responsivo entregues no
-          M1. A funcionalidade chega no milestone {{ milestone }} do roadmap.
+          {{ pendingMessage }}
         </p>
       </UPageCard>
     </template>
@@ -35,7 +47,13 @@ interface Props {
   title: string
   description: string
   milestone: string
+  /** Renderiza só o cartão, para compor dentro de uma página já existente. */
+  embedded?: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const pendingMessage = computed(() =>
+  `Esta área ainda não tem comportamento. A funcionalidade chega no milestone ${props.milestone} do roadmap.`,
+)
 </script>

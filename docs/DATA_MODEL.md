@@ -63,6 +63,9 @@ erDiagram
 na versão fixada no lockfile e incorporadas ao schema Drizzle/migração inicial.
 Não copie manualmente um schema de outra versão. Requisitos adicionais:
 
+- o schema versionado é comparado com `getAuthTables()` da versão instalada por
+  `test/unit/auth-schema.spec.ts`, que falha quando a biblioteca passa a exigir
+  um campo ausente;
 - IDs de usuário são UUIDs em texto gerados no servidor;
 - e-mail é único conforme o schema do Better Auth;
 - tabelas de autenticação não recebem RLS de domínio;

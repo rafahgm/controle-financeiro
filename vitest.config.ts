@@ -27,8 +27,9 @@ export default defineConfig({
           name: 'integration',
           environment: 'node',
           include: ['test/integration/**/*.spec.ts'],
-          // PostgreSQL efêmero pode demorar para aceitar a primeira conexão.
-          hookTimeout: 60_000,
+          setupFiles: ['test/fixtures/environment.ts'],
+          // O teste de contrato HTTP constrói a aplicação antes de subir.
+          hookTimeout: 300_000,
           testTimeout: 30_000,
           // Bancos de teste compartilham schema; evitar corrida entre arquivos.
           fileParallelism: false,
