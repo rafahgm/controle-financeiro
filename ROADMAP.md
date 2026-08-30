@@ -55,8 +55,7 @@ Gate:
 
 ### M1 — Fundação do repositório
 
-**Status:** entregas concluídas em 2026-08-29; gate aguardando a primeira
-execução do CI no serviço de hospedagem do repositório.
+**Status:** concluído em 2026-08-30.
 
 **Objetivo:** criar uma aplicação vazia, executável e testável, sem antecipar
 features.
@@ -77,7 +76,7 @@ Entregas:
 Gate:
 
 - [x] clone limpo sobe app e banco seguindo README;
-- [ ] CI verde sem warning ignorado;
+- [x] CI verde sem warning ignorado;
 - [x] build de produção inicia como container não-root;
 - [x] readiness detecta banco indisponível;
 - [x] nenhuma dependência/configuração de Prettier;

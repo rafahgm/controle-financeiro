@@ -4,10 +4,10 @@ Aplicação web de finanças pessoais em Nuxt 4, Nitro e PostgreSQL. Controla
 entradas, saídas pontuais e recorrentes, cartões de crédito, faturas, parcelas e
 investimentos, separando sempre o previsto do realizado.
 
-O estado atual do repositório é o milestone **M1 — Fundação** do
-[roadmap](ROADMAP.md): a aplicação sobe, tem banco, testes e CI, mas ainda não
-possui autenticação nem funcionalidade financeira. As páginas existentes são
-placeholders de navegação.
+O milestone **M1 — Fundação** do [roadmap](ROADMAP.md) está concluído: a
+aplicação sobe, tem banco, testes e CI, mas ainda não possui autenticação nem
+funcionalidade financeira. As páginas existentes são placeholders de navegação.
+O próximo milestone é o **M2 — Identidade, onboarding e isolamento**.
 
 ## Documentação
 
